@@ -87,14 +87,16 @@ private fun LiRikaApp(palette: Palette, winter: Boolean, onTheme: (String) -> Un
                 if (playerOpen) {
                     FullPlayer(p, playing, onPlay = { playing = !playing }, onClose = { playerOpen = false })
                 } else {
-                    when (tab) {
-                        "Главная" -> HomeScreen(p, onOpenPlayer = { playerOpen = true })
-                        "Поиск" -> SearchScreen(p, query, { query = it }, onOpenPlayer = { playerOpen = true })
-                        "Медиатека" -> LibraryScreen(p, onOpenPlayer = { playerOpen = true })
-                        else -> SettingsScreen(p, winter, onTheme, onWinter)
+                    Box(Modifier.weight(1f).fillMaxWidth()) {
+                        when (tab) {
+                            "Главная" -> HomeScreen(p, onOpenPlayer = { playerOpen = true }, onOpenSettings = { tab = "Настройки" })
+                            "Поиск" -> SearchScreen(p, query, { query = it }, onOpenPlayer = { playerOpen = true })
+                            "Медиатека" -> LibraryScreen(p, onOpenPlayer = { playerOpen = true })
+                            else -> SettingsScreen(p, winter, onTheme, onWinter)
+                        }
                     }
                     MiniPlayer(p, playing, onOpen = { playerOpen = true }, onPlay = { playing = !playing })
-                    NavigationBar(containerColor = p.surface, tonalElevation = 0.dp) {
+                    NavigationBar(containerColor = p.surface, tonalElevation = 0.dp, windowInsets = WindowInsets.navigationBars) {
                         val entries = listOf(Triple("Главная", Icons.Filled.Home, "Главная"), Triple("Поиск", Icons.Filled.Search, "Поиск"), Triple("Медиатека", Icons.Filled.LibraryMusic, "Медиатека"), Triple("Настройки", Icons.Filled.Tune, "Настройки"))
                         entries.forEach { (label, icon, key) ->
                             NavigationBarItem(
@@ -108,13 +110,13 @@ private fun LiRikaApp(palette: Palette, winter: Boolean, onTheme: (String) -> Un
                     }
                 }
             }
-            if (winter && !playerOpen) Snowfall(Modifier.fillMaxSize())
+            if (winter) Snowfall(Modifier.fillMaxSize())
         }
     }
 }
 
 @Composable
-private fun HomeScreen(p: Palette, onOpenPlayer: () -> Unit) {
+private fun HomeScreen(p: Palette, onOpenPlayer: () -> Unit, onOpenSettings: () -> Unit) {
     LazyColumn(contentPadding = PaddingValues(start = 22.dp, end = 22.dp, top = 24.dp, bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(22.dp)) {
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -124,8 +126,8 @@ private fun HomeScreen(p: Palette, onOpenPlayer: () -> Unit) {
                     Text("Почувствуй музыку.", color = p.text, fontSize = 27.sp, fontWeight = FontWeight.Bold)
                     Text("Твой звук. Твоё настроение.", color = p.muted, fontSize = 13.sp)
                 }
-                Box(Modifier.size(44.dp).clip(CircleShape).background(p.card), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Filled.Equalizer, null, tint = p.accent)
+                IconButton(onClick = onOpenSettings, modifier = Modifier.size(48.dp).clip(CircleShape).background(p.card)) {
+                    Icon(Icons.Filled.Settings, contentDescription = "Открыть настройки", tint = p.accent)
                 }
             }
         }
@@ -246,33 +248,46 @@ private fun LibraryScreen(p: Palette, onOpenPlayer: () -> Unit) {
 
 @Composable
 private fun SettingsScreen(p: Palette, winter: Boolean, onTheme: (String) -> Unit, onWinter: (Boolean) -> Unit) {
-    Column(Modifier.fillMaxSize().padding(horizontal = 22.dp).padding(top = 28.dp)) {
-        Text("Настройки", color = p.text, fontSize = 28.sp, fontWeight = FontWeight.Bold)
-        Text("Сделай LiRika своей.", color = p.muted, fontSize = 13.sp)
+    Column(Modifier.fillMaxSize().padding(horizontal = 22.dp).padding(top = 24.dp).verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
+        Text("ТВОЯ МУЗЫКА. ТВОИ ПРАВИЛА.", color = p.accent, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.8.sp)
+        Spacer(Modifier.height(8.dp))
+        Text("Настройки", color = p.text, fontSize = 30.sp, fontWeight = FontWeight.Bold)
+        Text("Настрой LiRika под своё настроение.", color = p.muted, fontSize = 13.sp)
         Spacer(Modifier.height(28.dp))
-        Text("ОФОРМЛЕНИЕ", color = p.muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+        Text("ВНЕШНИЙ ВИД", color = p.muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+        Spacer(Modifier.height(8.dp))
+        Text("Выбери атмосферу", color = p.text, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+        Text("Изменения применяются сразу ко всему приложению.", color = p.muted, fontSize = 11.sp)
         Spacer(Modifier.height(14.dp))
         palettes.forEach { palette ->
             val selected = p.name == palette.name
-            Row(Modifier.fillMaxWidth().padding(bottom = 9.dp).clip(RoundedCornerShape(16.dp)).background(p.surface).clickable { onTheme(palette.name) }.padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    listOf(palette.bg, palette.card, palette.accent).forEach { Box(Modifier.size(22.dp).clip(CircleShape).background(it)) }
+            Row(Modifier.fillMaxWidth().padding(bottom = 9.dp).clip(RoundedCornerShape(18.dp)).background(if (selected) p.card else p.surface).clickable { onTheme(palette.name) }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.width(72.dp).height(46.dp).clip(RoundedCornerShape(12.dp)).background(Brush.linearGradient(listOf(palette.bg, palette.surface, palette.accent)))) {
+                    Row(Modifier.align(Alignment.BottomStart).padding(7.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        listOf(palette.bg, palette.card, palette.accent).forEach { Box(Modifier.size(9.dp).clip(CircleShape).background(it)) }
+                    }
                 }
-                Text(palette.name, color = p.text, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f).padding(start = 13.dp))
+                Column(Modifier.weight(1f).padding(start = 13.dp)) {
+                    Text(palette.name, color = p.text, fontWeight = FontWeight.SemiBold)
+                    Text(when (palette.name) { "Midnight" -> "Глубокая ночь"; "Aurora" -> "Северное сияние"; "Ocean" -> "Морская глубина"; else -> "Чистый свет" }, color = p.muted, fontSize = 11.sp)
+                }
                 if (selected) Icon(Icons.Filled.CheckCircle, null, tint = p.accent)
             }
         }
-        Spacer(Modifier.height(15.dp))
-        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(p.surface).padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+        Spacer(Modifier.height(18.dp))
+        Text("СЕЗОННОЕ ОФОРМЛЕНИЕ", color = p.muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+        Spacer(Modifier.height(10.dp))
+        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Brush.linearGradient(listOf(Color(0xFF142F46), Color(0xFF10202E)))).padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(42.dp).clip(RoundedCornerShape(13.dp)).background(Color(0xFF183B55)), contentAlignment = Alignment.Center) { Icon(Icons.Filled.AcUnit, null, tint = Color(0xFF9ADCF7)) }
             Column(Modifier.weight(1f).padding(start = 13.dp)) {
-                Text("Зимняя атмосфера", color = p.text, fontWeight = FontWeight.SemiBold)
-                Text("Снег, холодное свечение и лёд", color = p.muted, fontSize = 11.sp)
+                Text("Зимняя атмосфера", color = Color(0xFFEAF8FF), fontWeight = FontWeight.SemiBold)
+                Text("Снегопад поверх экранов LiRika", color = Color(0xFF9BBBCB), fontSize = 11.sp)
             }
             Switch(checked = winter, onCheckedChange = onWinter, colors = SwitchDefaults.colors(checkedThumbColor = p.bg, checkedTrackColor = p.accent))
         }
         Spacer(Modifier.height(20.dp))
-        Text("LiRika • версия 1.0.0", color = p.muted, fontSize = 11.sp)
+        Spacer(Modifier.height(18.dp))
+        Text("LiRika • версия 2.0", color = p.muted, fontSize = 11.sp)
         Text("Музыка начинается с настроения.", color = p.muted, fontSize = 11.sp)
     }
 }
