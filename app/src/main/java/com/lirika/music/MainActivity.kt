@@ -119,7 +119,7 @@ private fun HomeScreen(p: Palette, onOpenPlayer: () -> Unit) {
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("LIИIKA", color = p.accent, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 3.sp)
+                    Text("LIRIKA", color = p.accent, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 3.sp)
                     Spacer(Modifier.height(8.dp))
                     Text("Почувствуй музыку.", color = p.text, fontSize = 27.sp, fontWeight = FontWeight.Bold)
                     Text("Твой звук. Твоё настроение.", color = p.muted, fontSize = 13.sp)
